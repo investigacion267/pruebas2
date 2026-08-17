@@ -1,0 +1,198 @@
+	def descargarFuentes() {
+     stage "descarga fuente"
+     checkout scm
+     echo "SE DESCARGA FUENTES DE GIT"
+    }
+	
+	 def generarManifiestos() {
+		def host = env.NODE_NAME
+		echo "SE EJECUTA DESDE ${host}"
+		if(host == 'master'){
+			 def rutaTrabajo = env.WORKSPACE
+			 def ruta = rutaTrabajo.split('/');
+			 def tamanoRuta = ruta.length-1
+			 def wkfinal = ruta[tamanoRuta]
+			 def rutago = "/var/lib/docker/poc-docker/jenkins/home/workspace/"+wkfinal
+			 sh "docker run -v ${rutago}/src/main/k8s:${rutago}/src/main/k8s --env PATH_PROPERTIES=${rutago}/src/main/k8s/ reg-arq.bn.com.pe/piloto/scriptmanifiesto:0.0.1"
+		}else{
+			sh 'docker run -v ${WORKSPACE}/src/main/k8s:${WORKSPACE}/src/main/k8s --env PATH_PROPERTIES=${WORKSPACE}/src/main/k8s/ reg-arq.bn.com.pe/piloto/scriptmanifiesto:0.0.1'
+		}		
+     }
+     
+    def clean() {
+        sh 'docker images'
+        stage "clean"
+        docker.image('maven:3-adoptopenjdk-11').inside('-v /root/.m2:/root/.m2'){
+            sh 'mvn clean -s settings.xml'
+        }
+    }
+
+	def cobertura(){
+		 stage("cobertura") {
+
+                               withCredentials([file(credentialsId: 'com_key_dev_listas', variable: 'BN_CLAVESEGURA_KEYPATHLIST')]) {
+                    			    docker.image('maven:3-adoptopenjdk-11').inside('-v /root/.m2:/root/.m2'){
+                    			        sh 'mvn test -s settings.xml'
+                    			        step([$class: 'JacocoPublisher', testResults: '**/target/surefire-reports/TEST-*.xml'])
+                    			    }
+                    		    }
+                       }
+	}
+    def analisis_estatico(){
+				stage "prueba analisis estatico"
+				def props = readProperties  file:'src/main/k8s/config.properties'
+			    def proyecto= props['microservicio.nombre']
+            			    docker.image('maven:3-adoptopenjdk-11').inside('-v /root/.m2:/root/.m2'){
+            			        def ambiente = env.BRANCH_NAME.substring(0,4)
+								if (ambiente == 'rele'){
+										sh "mvn sonar:sonar -Dsonar.host.url=http://10.7.106.125:9000 -Dsonar.login=userCanvia -Dsonar.password=canvia2019 -Dsonar.projectKey=${proyecto}-release -Dsonar.projectName=${proyecto}-release -Dsonar.exclusions=**/pe/com/bn/ms/config/*,**/pe/com/bn/ms/currency/*,**/pe/com/bn/ms/domain/*,**/pe/com/bn/ms/entity/*,**/pe/com/bn/ms/util/**/*,**/pe/com/bn/ms/aspect/*,**/pe/com/bn/ms/exeption/* -s settings.xml"
+								}
+								else{
+									sh "mvn sonar:sonar -Dsonar.host.url=http://10.7.106.125:9000 -Dsonar.login=userCanvia -Dsonar.password=canvia2019 -Dsonar.projectKey=${proyecto} -Dsonar.exclusions=**/pe/com/bn/ms/config/*,**/pe/com/bn/ms/currency/*,**/pe/com/bn/ms/domain/*,**/pe/com/bn/ms/entity/*,**/pe/com/bn/ms/util/**/*,**/pe/com/bn/ms/aspect/*,**/pe/com/bn/ms/exeption/* -s settings.xml"
+								}
+            			    }
+	}
+  def autorizacionDesa() {
+     stage "autorización"
+
+       timeout(time: 180, unit: 'MINUTES') {
+            input message: "¿Desea continuar con el despliegue en desa?"
+        }
+     }
+
+    def autorizacionCerti() {
+     stage "autorización"
+
+       timeout(time: 180, unit: 'MINUTES') {
+            input message: "¿Desea continuar con el despliegue en calidad?"
+        }
+    }
+
+    def autorizacionProd() {
+     stage "autorización"
+
+       timeout(time: 180, unit: 'MINUTES') {
+            input message: "¿Desea continuar con el despliegue en produccion?"
+        }
+    }
+
+	def buildocker(){
+	stage "builder docker"
+		def props = readProperties  file:'src/main/k8s/config.properties'
+		def proyecto= props['microservicio.nombre']
+		def tipo= props['microservicio.tipo']
+		def dominio= props['microservicio.dominio']
+		def tag= props['microservicio.version.pom']
+		def app = docker.build("${dominio}/${tipo}-${proyecto}")
+		docker.withRegistry('https://reg-arq.bn.com.pe', 'docker_creds_admin') {
+							app.push("${tag}")
+						}
+	}
+
+	def desplegarDesarrollo() {
+     stage "despliegue k8s"
+		def props = readProperties  file:'src/main/k8s/config.properties'
+		def proyecto= props['microservicio.nombre']
+     withCredentials([usernamePassword(credentialsId: 'k8s_user_arqui', passwordVariable: 'SSH_PASSWORD', usernameVariable: 'SSH_USUARIO')]) {
+        def remote = [:]
+		remote.name = 'test'
+		remote.host = '10.7.12.125'
+		remote.user = SSH_USUARIO
+		remote.password = SSH_PASSWORD
+		remote.allowAnyHosts = true
+		sshPut remote:remote, from: "src/main/k8s/deployment.yaml", into: "/var/lib/docker/workspaces/${proyecto}/deployment.yaml"
+		sshPut remote:remote, from: "src/main/k8s/service.yaml", into: "/var/lib/docker/workspaces/${proyecto}/service.yaml"
+		sshPut remote:remote, from: "src/main/k8s/ingress.yaml", into: "/var/lib/docker/workspaces/${proyecto}/ingress.yaml"
+		sshPut remote:remote, from: "src/main/k8s/desplegar.sh", into: "/var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+		sshCommand remote: remote, command: "export KUBECONFIG=/var/lib/docker/rke/kube_config_cluster.yml; chmod +x /var/lib/docker/workspaces/${proyecto}/desplegar.sh; /var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+     }
+    }
+
+	def desplegarCertificacion() {
+     stage "despliegue k8s"
+		def props = readProperties  file:'src/main/k8s/config.properties'
+		def proyecto= props['microservicio.nombre']
+     withCredentials([usernamePassword(credentialsId: 'k8s_user_arqui', passwordVariable: 'SSH_PASSWORD', usernameVariable: 'SSH_USUARIO')]) {
+        def remote = [:]
+		remote.name = 'test'
+		remote.host = '10.7.106.52'
+		remote.user = SSH_USUARIO
+		remote.password = SSH_PASSWORD
+		remote.allowAnyHosts = true
+		sshPut remote:remote, from: "src/main/k8s/deployment.yaml", into: "/var/lib/docker/workspaces/${proyecto}/deployment.yaml"
+		sshPut remote:remote, from: "src/main/k8s/service.yaml", into: "/var/lib/docker/workspaces/${proyecto}/service.yaml"
+		sshPut remote:remote, from: "src/main/k8s/ingress.yaml", into: "/var/lib/docker/workspaces/${proyecto}/ingress.yaml"
+		sshPut remote:remote, from: "src/main/k8s/desplegar.sh", into: "/var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+		sshCommand remote: remote, command: "export KUBECONFIG=/home/rke/kube_config_cluster.yml; chmod +x /var/lib/docker/workspaces/${proyecto}/desplegar.sh; /var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+     }
+    }
+
+	def desplegarProduccion() {
+        stage "despliegue k8s"
+		def props = readProperties  file:'src/main/k8s/config.properties'
+		def proyecto= props['microservicio.nombre']
+     withCredentials([usernamePassword(credentialsId: 'k8s_user_arqui', passwordVariable: 'SSH_PASSWORD', usernameVariable: 'SSH_USUARIO')]) {
+        def remote = [:]
+		remote.name = 'test'
+		remote.host = '10.7.11.109'
+		remote.user = SSH_USUARIO
+		remote.password = SSH_PASSWORD
+		remote.allowAnyHosts = true
+		sshPut remote:remote, from: "src/main/k8s/deployment.yaml", into: "/var/lib/docker/workspaces/${proyecto}/deployment.yaml"
+		sshPut remote:remote, from: "src/main/k8s/service.yaml", into: "/var/lib/docker/workspaces/${proyecto}/service.yaml"
+		sshPut remote:remote, from: "src/main/k8s/ingress.yaml", into: "/var/lib/docker/workspaces/${proyecto}/ingress.yaml"
+		sshPut remote:remote, from: "src/main/k8s/desplegar.sh", into: "/var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+		sshCommand remote: remote, command: "export KUBECONFIG=/var/lib/docker/rke/kube_config_cluster.yml; chmod +x /var/lib/docker/workspaces/${proyecto}/desplegar.sh; /var/lib/docker/workspaces/${proyecto}/desplegar.sh"
+     }
+     }
+
+     def empaquetar() {
+     stage "empaquetar"
+     docker.image('maven:3-adoptopenjdk-11').inside('-v /root/.m2:/root/.m2'){
+		sh 'mvn package -DskipTests -Ddockerfile.skip -s settings.xml'
+		        sh 'echo "=== Verificando WSDLs en el JAR ==="'
+                sh 'jar tf target/*.jar | grep -i wsdl || echo "ERROR: No se encontraron archivos WSDL en el JAR"'
+                sh 'jar tf target/*.jar | grep GatewayInterface || echo "ERROR: No se encontraron clases GatewayInterface en el JAR"'
+     }
+     
+    }
+	node{
+			def ambiente = env.BRANCH_NAME.substring(0,4)
+			descargarFuentes()
+
+			if (ambiente == 'feat'){
+                clean()
+                cobertura()
+				analisis_estatico()
+                empaquetar()
+				buildocker()
+				generarManifiestos()
+                desplegarDesarrollo()
+		clean()
+            }
+			
+			if (ambiente == 'rele'){
+                clean()
+                cobertura()
+				analisis_estatico()
+                autorizacionCerti()
+				generarManifiestos()
+                desplegarCertificacion()
+            }
+			if  (env.BRANCH_NAME == 'develop') {
+				clean()
+                cobertura()
+				analisis_estatico()
+                empaquetar()
+				buildocker()
+				generarManifiestos()
+                desplegarDesarrollo()
+          	clean()
+            }
+            if  (env.BRANCH_NAME == 'master') {
+                autorizacionProd()
+				generarManifiestos()
+                desplegarProduccion()
+            } 
+			
+          }

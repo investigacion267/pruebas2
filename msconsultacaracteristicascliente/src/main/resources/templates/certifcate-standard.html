@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constancia de Operación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #C41E3A;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #C41E3A;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .logo-subtitle {
+            color: white;
+            font-size: 16px;
+        }
+
+        .content {
+            background-color: white;
+            padding: 40px 30px;
+            margin: 0 20px 20px 20px;
+            border-radius: 10px;
+        }
+
+        .success-icon {
+            width: 60px;
+            height: 60px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+            font-weight: normal;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: right;
+            max-width: 60%;
+            word-wrap: break-word;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">⚡ Banco de la Nación</div>
+        <div class="logo-subtitle">Banca por Internet</div>
+    </div>
+
+    <div class="content">
+        <div class="success-icon">✓</div>
+
+        <h1 th:text="${clientName}">Cliente</h1>
+        <p class="subtitle">Te enviaremos un correo electrónico con el detalle de la operación.</p>
+
+        <div class="info-row">
+            <span class="info-label">N° de operación</span>
+            <span class="info-value" th:text="${operationNumber}">345467576</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Fecha y hora</span>
+            <span class="info-value" th:text="${operationDateTime}">06/01/2022 10:36</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Cliente</span>
+            <span class="info-value" th:text="${clientName}">Juan Pérez Gonzales</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Solicitud</span>
+            <span class="info-value" th:text="${requestType}">Desafiliación a la CDD</span>
+        </div>
+
+        <div class="info-row" th:if="${hasMobileNumber}">
+            <span class="info-label">Número de celular</span>
+            <span class="info-value" th:text="${mobileNumber}">999888111</span>
+        </div>
+
+        <div class="info-row" th:if="${hasOperator}">
+            <span class="info-label">Operador</span>
+            <span class="info-value" th:text="${operator}">Entel</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Correo electrónico</span>
+            <span class="info-value" th:text="${email}">jperez@dominio.com</span>
+        </div>
+
+        <div class="info-row" th:if="${hasValidation}">
+            <span class="info-label">Validación</span>
+            <span class="info-value" th:text="${validation}">Biometría facial</span>
+        </div>
+
+        <div class="info-row">
+            <span class="info-label">Canal empleado</span>
+            <span class="info-value" th:text="${channel}">Banca móvil</span>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2025 Banco de la Nación - Todos los derechos reservados
+    </div>
+</div>
+</body>
+</html>

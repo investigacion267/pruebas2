@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${microservicio.nombre}-${microservicio.version.k8s}
+  labels:
+    app: ${microservicio.nombre}
+spec:
+  ports:
+    - port: ${microservicio.container.port}
+      name: http
+  selector:
+    app: ${microservicio.nombre}
+    version: ${microservicio.version.k8s}

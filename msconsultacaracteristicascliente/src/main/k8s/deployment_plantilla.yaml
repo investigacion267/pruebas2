@@ -1,0 +1,93 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: ${microservicio.nombre}-${microservicio.version.k8s}
+  labels:
+    app: ${microservicio.nombre}
+    version: ${microservicio.version.k8s}
+spec:
+  securityContext:
+    runAsUser: 5000
+    runAsGroup: 5000
+  replicas: ${microservicio.replicas}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ${microservicio.nombre}
+  template:
+    metadata:
+      labels:
+        app: ${microservicio.nombre}
+        version: ${microservicio.version.k8s}
+    spec:
+      imagePullSecrets:
+        - name: reg-arq
+      containers:
+        - name: ${microservicio.nombre}
+          image: reg-arq.bn.com.pe/${microservicio.dominio}/${microservicio.tipo}-${microservicio.nombre}:${microservicio.version.pom}
+          imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+          ports:
+            - containerPort: ${microservicio.container.port}
+          env:
+${environment.microservicios}
+${environment.microservicios.configmap}
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "300m"
+            limits:
+              memory: "512Mi"
+              cpu: "400m"
+          volumeMounts:
+            - mountPath: /opt/logs
+              name: vol-logs
+${microservicio.volumen.mount.comp}			  
+          #Esta verificación sirve para determinar
+          #si estamos preparados para recibir trafico.
+          readinessProbe:
+            httpGet:
+              path: ${microservicio.readiness.path}
+              port: ${microservicio.container.port}
+            #Al 5to. error, se marca como fallado. Se reinicia.
+            failureThreshold: 5
+            #cuantos segundos espera para empezar a verificara
+            initialDelaySeconds: 240
+            #cuanto tiempo para realizar la siguiente verificación
+            periodSeconds: 10
+            timeoutSeconds: 2
+            #Numero de veces de exito para considerar
+            #la verificacion exitosa.
+            successThreshold: 1
+          #Esta verificación sirve para determinar
+          #si estamos seguimos vivos con buen estado de salud.
+          livenessProbe:
+            httpGet:
+              path: ${microservicio.liveness.path}
+              port: ${microservicio.container.port}
+            initialDelaySeconds: 240
+            periodSeconds: 30
+            timeoutSeconds: 3
+      volumes:
+        - name: vol-logs
+          hostPath:
+            path: /opt/logs
+${microservicio.volumen.comp}			
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ${microservicio.nombre}
+spec:
+  maxReplicas: 4
+  minReplicas: 1
+  targetCPUUtilizationPercentage: 75
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ${microservicio.nombre}

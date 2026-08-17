@@ -1,0 +1,59 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: msconsultacaracteristicascliente
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+# Configuración del cliente REST
+cicsRestUrl:
+  gateway:
+    url: http://10.1.0.8:30661/GENAPP/NCMI9999
+    timeout: 30000
+    connection-timeout: 10000
+    read-timeout: 30000
+
+# Actuator para K8s
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.gateway: DEBUG
+    org.springframework.web: INFO
+    org.springframework.ws: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%X{X-Request-ID}] [%thread] %-5level %logger{36} - %msg%n"
+
+# Application info
+info:
+  app:
+    name: ${spring.application.name}
+    description: Gateway Rest Adapter Microservice
+    version: 1.0.0
+    encoding: UTF-8
+    java:
+      version: 11

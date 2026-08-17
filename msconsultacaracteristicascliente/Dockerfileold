@@ -1,0 +1,30 @@
+# ===============================
+# msconsultacaracteristicascliente - Java 21
+# Runtime-only (copiar JAR ya construido)
+# ===============================
+FROM eclipse-temurin:21-jre-alpine
+
+LABEL org.opencontainers.image.title="msconsultacaracteristicascliente" \
+      org.opencontainers.image.source="http://srv1pgith1.bn.com.pe/clientes/bduc/back/msconsultacaracteristicascliente" \
+      org.opencontainers.image.description="Microservicio WebFlux adapter para consultas de caracteristicas"
+
+ENV APP_HOME=/opt/app \
+    TZ=America/Lima \
+    LANG=en_US.UTF-8 \
+    LANGUAGE=en_US:en \
+    LC_ALL=en_US.UTF-8 \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8"
+
+RUN addgroup -S app && adduser -S -G app app \
+ && apk add --no-cache tzdata
+
+WORKDIR ${APP_HOME}
+
+ARG JAR_PATH=target/*.jar
+
+COPY --chown=app:app ${JAR_PATH} app.jar
+
+USER app
+EXPOSE 8080
+
+ENTRYPOINT ["java","-jar","app.jar"]

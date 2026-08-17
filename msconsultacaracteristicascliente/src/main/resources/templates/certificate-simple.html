@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constancia de Operación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffffff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: #C41E3A;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .logo {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .content {
+            background-color: white;
+            padding: 40px 30px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .greeting {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .greeting strong {
+            font-weight: bold;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .info-table tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .info-table td {
+            padding: 15px 0;
+            font-size: 14px;
+        }
+
+        .info-table td:first-child {
+            color: #666;
+            font-weight: normal;
+            width: 40%;
+        }
+
+        .info-table td:last-child {
+            color: #333;
+            font-weight: 600;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">⚡ Banco de la Nación</div>
+    </div>
+
+    <div class="content">
+        <p class="greeting">
+            Hola <strong th:text="${clientName}">Juan</strong>, te enviamos tu constancia de operación
+        </p>
+
+        <table class="info-table">
+            <tr>
+                <td>N° de operación</td>
+                <td th:text="${operationNumber}">345467576</td>
+            </tr>
+            <tr>
+                <td>Fecha y hora</td>
+                <td th:text="${operationDateTime}">06/01/2023 - 10:36</td>
+            </tr>
+            <tr>
+                <td>Cliente</td>
+                <td th:text="${clientName}">Juan Perez Cuba</td>
+            </tr>
+            <tr>
+                <td>Solicitud</td>
+                <td th:text="${requestType}">Activación de Cuenta DNI</td>
+            </tr>
+            <tr>
+                <td>Correo electrónico</td>
+                <td th:text="${email}">jperez@dominio.com</td>
+            </tr>
+            <tr>
+                <td>Canal empleado</td>
+                <td th:text="${channel}">Banca móvil</td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

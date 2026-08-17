@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constancia de Afiliación</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #C41E3A;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: #C41E3A;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .logo {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .success-badge {
+            width: 80px;
+            height: 80px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkmark {
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .title {
+            color: #333;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .status {
+            color: #333;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .details {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: right;
+            max-width: 55%;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">⚡ Banco de la Nación</div>
+    </div>
+
+    <div class="card">
+        <div class="success-badge">
+            <span class="checkmark">✓</span>
+        </div>
+
+        <h2 class="title" th:text="${clientName}">Juan Perez Gonzales</h2>
+        <p class="status">Afiliación realizada</p>
+
+        <div class="details">
+            <div class="detail-row">
+                <span class="detail-label">N° de operación</span>
+                <span class="detail-value" th:text="${operationNumber}">345467576</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Fecha y hora</span>
+                <span class="detail-value" th:text="${operationDateTime}">06/01/2022 10:36</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Cliente</span>
+                <span class="detail-value" th:text="${clientName}">Juan Perez Ramirez</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Solicitud</span>
+                <span class="detail-value" th:text="${requestType}">Afiliación a la CDD</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Número de celular afiliado</span>
+                <span class="detail-value" th:text="${mobileNumber}">999888111</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Operador</span>
+                <span class="detail-value" th:text="${operator}">Entel</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Correo electrónico</span>
+                <span class="detail-value" th:text="${email}">jperez@dominio.com</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Validación</span>
+                <span class="detail-value" th:text="${validation}">Biometría facial</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Canal empleado</span>
+                <span class="detail-value" th:text="${channel}">Banca móvil</span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
